@@ -8,7 +8,7 @@ from google.genai import types
 from prompts import system_prompt
 from available_functions import available_functions
 from call_function import call_function
-from config import LIMIT_OF_ITERATIONS_FOR_GENERATE_CONTENT
+from config import LIMIT_OF_ITERATIONS_FOR_GENERATE_CONTENT, MAX_CALL_TEXT, MODEL
 
 def main():
 
@@ -40,7 +40,7 @@ def generate_content(client, messages, verbose):
         number_of_iterations += 1
         try:
             response = client.models.generate_content(
-                model='gemini-2.5-flash',
+                model=MODEL,
                 contents=messages,
                     #model configuration parameters
                 config=types.GenerateContentConfig(
@@ -80,7 +80,10 @@ def generate_content(client, messages, verbose):
             for function_call_part in response.function_calls:
                 name = function_call_part.name
                 args = function_call_part.args
-                print(f"Calling function: {name}({args})")
+                call_text = f"Calling function: {name}({args})"
+                if not verbose and len(call_text) > MAX_CALL_TEXT:
+                    call_text = call_text[:MAX_CALL_TEXT] + "..."
+                print(call_text)
 
                 function_call_result = call_function(function_call_part, verbose)
                 

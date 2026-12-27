@@ -15,8 +15,6 @@ def call_function(function_call_part, verbose=False):
 
     if verbose:
         print(f"Calling function: {function_name}({function_args})")
-    else:
-        print(f" - Calling function: {function_name}")
 
     function_map = {
         "get_files_info":get_files_info,

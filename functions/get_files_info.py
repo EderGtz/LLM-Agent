@@ -1,6 +1,8 @@
 import os
 from google.genai import types
 
+from functions.paths import resolve_inside
+
 #Acepts a directory path, and return a str that represents the contents
 #of that directory. This is a function for the LLM agent
 def get_files_info(working_directory, directory="."):
@@ -14,10 +16,9 @@ def get_files_info(working_directory, directory="."):
 
     #If the absolute path of directory is outside the wd, return Error
     #This is a guardrail, so the LLM cannot perform anything outside wd gave
-    path_to_wd = os.path.abspath(working_directory)
-    path_to_dir = os.path.abspath(os.path.join(working_directory, directory))
+    path_to_dir = resolve_inside(working_directory, directory)
 
-    if not path_to_dir.startswith(path_to_wd):
+    if path_to_dir is None:
         contents_of_directory += f'   Error: Cannot list "{directory}" as it is outside the permitted working directory\n'
         return contents_of_directory
     
